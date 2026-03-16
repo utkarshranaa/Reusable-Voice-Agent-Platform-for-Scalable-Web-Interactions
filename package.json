@@ -1,0 +1,21 @@
+{
+  "name": "voice-agent-platform",
+  "version": "1.0.0",
+  "description": "Reusable, embeddable voice agent platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:portal": "npm run dev --workspace=apps/portal",
+    "dev:sdk": "npm run dev --workspace=packages/sdk",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3"
+  }
+}
