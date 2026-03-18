@@ -1,0 +1,24 @@
+{
+  "name": "@voice-agent/sdk",
+  "version": "1.0.0",
+  "description": "Browser SDK for voice agent platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ricky0123/vad-web": "^0.0.14"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.11",
+    "vite-plugin-dts": "^3.7.2"
+  }
+}
