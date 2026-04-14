@@ -13,6 +13,7 @@ import {
   requestIdHandler,
   corsHandler,
 } from './middleware/index.js';
+import authRoutes from '../routes/auth.routes.js';
 
 export function createApp(): express.Application {
   const app = express();
@@ -71,7 +72,7 @@ export function createApp(): express.Application {
     }
   });
 
-  // API routes (to be added)
+  // API routes
   app.get('/api/v1', (req, res) => {
     res.json({
       name: 'Voice Agent API',
@@ -79,6 +80,9 @@ export function createApp(): express.Application {
       status: 'operational',
     });
   });
+
+  // Auth routes
+  app.use('/api/v1/auth', authRoutes);
 
   // 404 handler
   app.use(notFoundHandler);
