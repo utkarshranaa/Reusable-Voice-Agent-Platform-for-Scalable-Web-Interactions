@@ -34,10 +34,10 @@
 - [x] 4.1 Create JWT utility functions
 - [x] 4.2 Implement API key hashing utility
 - [x] 4.3 Create authentication middleware
-- [ ] 4.4 Implement rate limiting middleware
-- [ ] 4.5 Create tenant context middleware
-- [ ] 4.6 Build auth token endpoint
-- [ ] 4.7 Add API key generation/rotation
+- [x] 4.4 Implement rate limiting middleware
+- [x] 4.5 Create tenant context middleware
+- [x] 4.6 Build auth token endpoint
+- [x] 4.7 Add API key generation/rotation
 
 ## Phase 5: WebSocket Layer
 
