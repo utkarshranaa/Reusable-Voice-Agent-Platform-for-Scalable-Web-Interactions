@@ -10,6 +10,8 @@ import { verifyAccessToken, type JwtPayload } from '../utils/auth.js';
 import { UnauthorizedError } from '../utils/errors.js';
 import { getUrlFromRequest } from 'ws';
 import { randomUUID } from 'crypto';
+import { wsMessageHandler, createConnectionEstablishedMessage, createErrorMessage } from './messages.js';
+import { sessionManager } from './sessionManager.js';
 
 export type MessageType =
   | 'audio_chunk'
@@ -136,38 +138,26 @@ export class WSServer {
       });
 
       // Send welcome message
-      this.send(ws, {
-        type: 'connection_established',
-        data: {
-          socketId,
-          sessionId: ws.context.sessionId,
-        },
-      });
+      this.send(ws, createConnectionEstablishedMessage(socketId, ws.context.sessionId));
     } catch (error) {
       logger.error('WebSocket connection failed', {
         socketId,
         error: error instanceof Error ? error.message : 'Unknown error',
       });
 
-      this.sendError(ws, {
-        code: 'AUTH_FAILED',
-        message: error instanceof Error ? error.message : 'Authentication failed',
-      });
+      this.sendError(ws, 'AUTH_FAILED', error instanceof Error ? error.message : 'Authentication failed');
 
       ws.close();
     }
   }
 
-  private handleMessage(ws: WebSocket, data: Buffer): void {
+  private async handleMessage(ws: WebSocket, data: Buffer): Promise<void> {
     try {
-      const message: WSMessage = JSON.parse(data.toString());
+      const message = JSON.parse(data.toString());
       const { socketId, context } = ws;
 
       if (!context) {
-        this.sendError(ws, {
-          code: 'NO_CONTEXT',
-          message: 'No context established',
-        });
+        this.sendError(ws, 'NO_CONTEXT', 'No context established');
         return;
       }
 
@@ -176,81 +166,16 @@ export class WSServer {
         type: message.type,
       });
 
-      // Route message to appropriate handler
-      switch (message.type) {
-        case 'audio_chunk':
-          // Handle audio chunk
-          this.handleAudioChunk(ws, message.data);
-          break;
-
-        case 'text_message':
-          // Handle text message
-          this.handleTextMessage(ws, message.data);
-          break;
-
-        case 'end_of_utterance':
-          // Handle end of utterance
-          this.handleEndOfUtterance(ws);
-          break;
-
-        default:
-          logger.warn('Unknown message type', {
-            socketId,
-            type: message.type,
-          });
-          this.sendError(ws, {
-            code: 'UNKNOWN_MESSAGE_TYPE',
-            message: `Unknown message type: ${message.type}`,
-          });
-      }
+      // Delegate to message handler
+      await wsMessageHandler.handleMessage(ws, message);
     } catch (error) {
       logger.error('Failed to handle WebSocket message', {
         socketId: ws.id,
         error: error instanceof Error ? error.message : 'Unknown error',
       });
 
-      this.sendError(ws, {
-        code: 'MESSAGE_PARSE_ERROR',
-        message: 'Failed to parse message',
-      });
+      this.sendError(ws, 'MESSAGE_PARSE_ERROR', 'Failed to parse message');
     }
-  }
-
-  private handleAudioChunk(ws: WebSocket, data: any): void {
-    // Audio chunk processing will be handled by voice pipeline
-    logger.debug('Audio chunk received', {
-      socketId: ws.id,
-      size: data?.length || 0,
-    });
-
-    // TODO: Send to STT service
-  }
-
-  private handleTextMessage(ws: WebSocket, data: any): void {
-    const { content } = data;
-
-    if (!content || typeof content !== 'string') {
-      this.sendError(ws, {
-        code: 'INVALID_MESSAGE',
-        message: 'Text message must have content',
-      });
-      return;
-    }
-
-    logger.debug('Text message received', {
-      socketId: ws.id,
-      content: content.substring(0, 100),
-    });
-
-    // TODO: Send to LLM service
-  }
-
-  private handleEndOfUtterance(ws: WebSocket): void {
-    logger.debug('End of utterance signal received', {
-      socketId: ws.id,
-    });
-
-    // TODO: Trigger final processing and response generation
   }
 
   private handleDisconnect(ws: WebSocket): void {
@@ -286,11 +211,8 @@ export class WSServer {
     }
   }
 
-  private sendError(ws: WebSocket, error: { code: string; message: string }): void {
-    this.send(ws, {
-      type: 'error',
-      error,
-    });
+  private sendError(ws: WebSocket, code: string, message: string, details?: any): void {
+    this.send(ws, createErrorMessage(code, message, details));
   }
 
   /**
