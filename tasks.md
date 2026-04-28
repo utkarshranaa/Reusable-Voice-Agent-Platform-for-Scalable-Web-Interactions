@@ -41,14 +41,14 @@
 
 ## Phase 5: WebSocket Layer
 
-- [ ] 5.1 Setup WebSocket server (ws/Socket.io)
-- [ ] 5.2 Create WebSocket session manager
-- [ ] 5.3 Implement message protocol (type-based routing)
-- [ ] 5.4 Create audio chunk handler
-- [ ] 5.5 Create text message handler
-- [ ] 5.6 Create end-of-utterance handler
-- [ ] 5.7 Implement session cleanup on disconnect
-- [ ] 5.8 Add WebSocket error handling
+- [x] 5.1 Setup WebSocket server (ws/Socket.io)
+- [x] 5.2 Create WebSocket session manager
+- [x] 5.3 Implement message protocol (type-based routing)
+- [x] 5.4 Create audio chunk handler
+- [x] 5.5 Create text message handler
+- [x] 5.6 Create end-of-utterance handler
+- [x] 5.7 Implement session cleanup on disconnect
+- [x] 5.8 Add WebSocket error handling
 
 ## Phase 6: Voice Pipeline Services
 
