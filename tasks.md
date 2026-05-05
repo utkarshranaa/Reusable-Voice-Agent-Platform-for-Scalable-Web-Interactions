@@ -52,13 +52,13 @@
 
 ## Phase 6: Voice Pipeline Services
 
-- [ ] 6.1 Create Deepgram STT client wrapper
-- [ ] 6.2 Implement streaming transcription handler
-- [ ] 6.3 Create ElevenLabs TTS client wrapper
-- [ ] 6.4 Implement audio streaming response
-- [ ] 6.5 Add audio preprocessing utilities
-- [ ] 6.6 Create voice activity detection helpers
-- [ ] 6.7 Add audio format conversion utilities
+- [x] 6.1 Create Deepgram STT client wrapper
+- [x] 6.2 Implement streaming transcription handler
+- [x] 6.3 Create ElevenLabs TTS client wrapper
+- [x] 6.4 Implement audio streaming response
+- [x] 6.5 Add audio preprocessing utilities
+- [x] 6.6 Create voice activity detection helpers
+- [x] 6.7 Add audio format conversion utilities
 
 ## Phase 7: LLM Integration
 
