@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Agent Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .demo-container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 40px;
+      width: 90%;
+      max-width: 600px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .status {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.connected {
+      background: #22c55e;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .status-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .mic-button {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 30px auto;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .mic-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 50px rgba(102, 126, 234, 0.5);
+    }
+
+    .mic-button:active {
+      transform: scale(0.95);
+    }
+
+    .mic-button.listening {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 10px 40px rgba(239, 68, 68, 0.4);
+      animation: listening-pulse 1.5s infinite;
+    }
+
+    @keyframes listening-pulse {
+      0%, 100% { box-shadow: 0 10px 40px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 10px 60px rgba(239, 68, 68, 0.6); }
+    }
+
+    .mic-icon {
+      width: 50px;
+      height: 50px;
+      fill: white;
+    }
+
+    .transcript-container {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 150px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .transcript-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .transcript-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .transcript-text.user {
+      color: #60a5fa;
+    }
+
+    .transcript-text.assistant {
+      color: #34d399;
+    }
+
+    .transcript-text .partial {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .config-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .config-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px 15px;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .config-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .config-input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .config-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .volume-indicator {
+      display: flex;
+      gap: 3px;
+      height: 20px;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    .volume-bar {
+      width: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      transition: height 0.1s;
+    }
+
+    .volume-bar.active {
+      background: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-container">
+    <h1>🎙️ Voice Agent Demo</h1>
+    <p class="subtitle">Talk to the AI assistant using your voice</p>
+
+    <div class="status">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">Disconnected</span>
+    </div>
+
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="voice" onclick="setMode('voice')">Voice Mode</button>
+      <button class="mode-btn" data-mode="text" onclick="setMode('text')">Text Mode</button>
+    </div>
+
+    <button class="mic-button" id="micButton" onclick="toggleMic()">
+      <svg class="mic-icon" viewBox="0 0 24 24">
+        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+      </svg>
+    </button>
+
+    <div class="volume-indicator" id="volumeIndicator">
+      <!-- Volume bars will be added by JS -->
+    </div>
+
+    <div class="transcript-container">
+      <div class="transcript-label">Conversation</div>
+      <div class="transcript-text" id="transcript">
+        <span class="partial">Click the microphone and start speaking...</span>
+      </div>
+    </div>
+
+    <div class="config-section" id="configSection">
+      <label class="config-label">Server URL</label>
+      <input type="text" class="config-input" id="serverUrl" value="ws://localhost:3000/ws" placeholder="ws://localhost:3000/ws">
+
+      <label class="config-label">Session Token (optional)</label>
+      <input type="text" class="config-input" id="sessionToken" placeholder="Your session token">
+
+      <button class="mode-btn" onclick="connect()" style="width: 100%; margin-top: 10px;">
+        Connect
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    let mediaRecorder = null;
+    let audioContext = null;
+    let analyser = null;
+    let isListening = false;
+    let currentMode = 'voice';
+    let audioChunks = [];
+
+    // Initialize volume indicator
+    function initVolumeIndicator() {
+      const container = document.getElementById('volumeIndicator');
+      for (let i = 0; i < 20; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'volume-bar';
+        bar.style.height = '5px';
+        container.appendChild(bar);
+      }
+    }
+
+    // Update volume indicator
+    function updateVolume(level) {
+      const bars = document.querySelectorAll('.volume-bar');
+      const activeBars = Math.floor(level * bars.length);
+      bars.forEach((bar, i) => {
+        bar.classList.toggle('active', i < activeBars);
+        if (i < activeBars) {
+          bar.style.height = (5 + (level * 15)) + 'px';
+        } else {
+          bar.style.height = '5px';
+        }
+      });
+    }
+
+    // Set mode
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      const micButton = document.getElementById('micButton');
+      if (mode === 'text') {
+        micButton.style.display = 'none';
+      } else {
+        micButton.style.display = 'flex';
+      }
+    }
+
+    // Connect to WebSocket
+    function connect() {
+      const serverUrl = document.getElementById('serverUrl').value;
+      const token = document.getElementById('sessionToken').value;
+
+      const url = token ? `${serverUrl}?token=${token}` : serverUrl;
+
+      ws = new WebSocket(url);
+
+      ws.onopen = () => {
+        updateStatus('Connected', true);
+        document.getElementById('configSection').style.display = 'none';
+      };
+
+      ws.onclose = () => {
+        updateStatus('Disconnected', false);
+        document.getElementById('configSection').style.display = 'block';
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        updateStatus('Connection Error', false);
+      };
+
+      ws.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        handleMessage(message);
+      };
+    }
+
+    // Handle incoming messages
+    function handleMessage(message) {
+      console.log('Received:', message);
+
+      switch (message.type) {
+        case 'connection_established':
+          addTranscript('System', `Connected as session ${message.data.sessionId}`, 'assistant');
+          break;
+
+        case 'transcript_partial':
+          updateTranscript(message.data.text, true, 'user');
+          break;
+
+        case 'transcript_final':
+          updateTranscript(message.data.text, false, 'user');
+          break;
+
+        case 'response_text':
+          addTranscript('Assistant', message.data.content, 'assistant');
+          if (message.data.done) {
+            isListening = false;
+            updateMicButton();
+          }
+          break;
+
+        case 'error':
+          addTranscript('Error', message.error.message, 'assistant');
+          break;
+      }
+    }
+
+    // Update status
+    function updateStatus(text, connected) {
+      document.getElementById('statusText').textContent = text;
+      document.getElementById('statusDot').classList.toggle('connected', connected);
+    }
+
+    // Update transcript with partial result
+    function updateTranscript(text, isPartial, role) {
+      const transcript = document.getElementById('transcript');
+      const partialSpan = transcript.querySelector('.partial');
+
+      if (isPartial && partialSpan) {
+        partialSpan.textContent = text;
+      } else if (isPartial) {
+        const span = document.createElement('span');
+        span.className = 'partial';
+        span.textContent = text;
+        transcript.appendChild(span);
+      } else {
+        if (partialSpan) partialSpan.remove();
+        addTranscript(role === 'user' ? 'You' : 'Assistant', text, role);
+      }
+    }
+
+    // Add transcript entry
+    function addTranscript(speaker, text, role) {
+      const transcript = document.getElementById('transcript');
+      const partial = transcript.querySelector('.partial');
+      if (partial) partial.remove();
+
+      const entry = document.createElement('div');
+      entry.className = `transcript-text ${role}`;
+      entry.innerHTML = `<strong>${speaker}:</strong> ${text}`;
+      transcript.appendChild(entry);
+
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+
+    // Toggle microphone
+    async function toggleMic() {
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert('Please connect first');
+        return;
+      }
+
+      if (isListening) {
+        stopListening();
+      } else {
+        await startListening();
+      }
+    }
+
+    // Start listening
+    async function startListening() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        audioContext = new AudioContext();
+        analyser = audioContext.createAnalyser();
+        const source = audioContext.createMediaStreamSource(stream);
+        source.connect(analyser);
+        analyser.fftSize = 256;
+
+        // Visualize volume
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        function drawVolume() {
+          if (!isListening) return;
+          analyser.getByteFrequencyData(dataArray);
+          const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+          updateVolume(average / 255);
+          requestAnimationFrame(drawVolume);
+        }
+        drawVolume();
+
+        // Setup MediaRecorder
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunks.push(event.data);
+
+            // Send audio chunk to server
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const base64 = reader.result.split(',')[1];
+              ws.send(JSON.stringify({
+                type: 'audio_chunk',
+                data: {
+                  audio: base64,
+                  format: 'webm'
+                }
+              }));
+            };
+            reader.readAsDataURL(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          // Send end of utterance
+          ws.send(JSON.stringify({
+            type: 'end_of_utterance'
+          }));
+
+          // Stop all tracks
+          stream.getTracks().forEach(track => track.stop());
+
+          if (audioContext) {
+            audioContext.close();
+            audioContext = null;
+          }
+
+          updateVolume(0);
+        };
+
+        mediaRecorder.start(250); // Send chunks every 250ms
+        isListening = true;
+        updateMicButton();
+
+      } catch (error) {
+        console.error('Error accessing microphone:', error);
+        alert('Could not access microphone. Please grant permission.');
+      }
+    }
+
+    // Stop listening
+    function stopListening() {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      isListening = false;
+      updateMicButton();
+    }
+
+    // Update mic button
+    function updateMicButton() {
+      const button = document.getElementById('micButton');
+      button.classList.toggle('listening', isListening);
+    }
+
+    // Initialize
+    initVolumeIndicator();
+  </script>
+</body>
+</html>
