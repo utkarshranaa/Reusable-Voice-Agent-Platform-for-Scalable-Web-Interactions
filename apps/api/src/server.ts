@@ -14,6 +14,9 @@ import {
   corsHandler,
 } from './middleware/index.js';
 import authRoutes from '../routes/auth.routes.js';
+import sessionRoutes from '../routes/sessions.routes.js';
+import knowledgeRoutes from '../routes/knowledge.routes.js';
+import analyticsRoutes from '../routes/analytics.routes.js';
 
 export function createApp(): express.Application {
   const app = express();
@@ -83,6 +86,15 @@ export function createApp(): express.Application {
 
   // Auth routes
   app.use('/api/v1/auth', authRoutes);
+
+  // Session routes
+  app.use('/api/v1/sessions', sessionRoutes);
+
+  // Knowledge base routes
+  app.use('/api/v1/knowledge', knowledgeRoutes);
+
+  // Analytics routes
+  app.use('/api/v1/analytics', analyticsRoutes);
 
   // 404 handler
   app.use(notFoundHandler);
